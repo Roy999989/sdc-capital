@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import RequireAuth from "../components/RequireAuth";
 import Layout from "../components/Layout";
+import DataStatus from "../components/DataStatus";
 import { SummaryCard, KategoriPanel, TrendChart, FlowNode } from "../components/ui";
 import { useAppData } from "../lib/useAppData";
 import { computeCalc, computeScopeInfo, rupiah, labelForRef } from "../lib/model";
@@ -44,16 +45,12 @@ export default function DashboardPage() {
 }
 
 function DashboardInner() {
-  const { structure, transactions, loading } = useAppData();
+  const { structure, transactions, loading, error, retry } = useAppData();
   const [scope, setScope] = useState({ type: "group" });
   const [expandedCv, setExpandedCv] = useState({});
 
-  if (loading || !structure) {
-    return (
-      <Layout structure={structure} scope={scope} setScope={setScope}>
-        <p className="text-sm text-[#6B7280]">Memuat data...</p>
-      </Layout>
-    );
+  if (loading || error || !structure) {
+    return <DataStatus loading={loading} error={error} retry={retry} />;
   }
 
   const calc = computeCalc(transactions, structure);

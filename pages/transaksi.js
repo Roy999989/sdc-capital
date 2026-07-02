@@ -3,6 +3,7 @@ import * as XLSX from "xlsx";
 import { Plus, X, Download, Pencil, Trash2 } from "lucide-react";
 import RequireAuth from "../components/RequireAuth";
 import Layout from "../components/Layout";
+import DataStatus from "../components/DataStatus";
 import TransactionForm from "../components/TransactionForm";
 import { useAppData } from "../lib/useAppData";
 import { useAuth } from "../lib/auth";
@@ -35,7 +36,7 @@ export default function TransaksiPage() {
 }
 
 function TransaksiInner() {
-  const { structure, transactions, loading } = useAppData();
+  const { structure, transactions, loading, error, retry } = useAppData();
   const { user, isOwner } = useAuth();
   const [scope, setScope] = useState({ type: "group" });
   const [showForm, setShowForm] = useState(false);
@@ -44,8 +45,8 @@ function TransaksiInner() {
   const [search, setSearch] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(null);
 
-  if (loading || !structure) {
-    return <Layout structure={structure} scope={scope} setScope={setScope}><p className="text-sm text-[#6B7280]">Memuat data...</p></Layout>;
+  if (loading || error || !structure) {
+    return <DataStatus loading={loading} error={error} retry={retry} />;
   }
 
   const scopeInfo = computeScopeInfo(structure, scope, transactions);

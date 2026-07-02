@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Plus, Building2, Store, Network } from "lucide-react";
 import RequireAuth from "../components/RequireAuth";
 import Layout from "../components/Layout";
+import DataStatus from "../components/DataStatus";
 import { useAppData } from "../lib/useAppData";
 import { useAuth } from "../lib/auth";
 import { addOutlet } from "../lib/firestore";
@@ -15,14 +16,14 @@ export default function StrukturPage() {
 }
 
 function StrukturInner() {
-  const { structure, loading } = useAppData();
+  const { structure, loading, error, retry } = useAppData();
   const { isOwner } = useAuth();
   const [scope, setScope] = useState({ type: "group" });
   const [addingFor, setAddingFor] = useState(null);
   const [outletName, setOutletName] = useState("");
 
-  if (loading || !structure) {
-    return <Layout structure={structure} scope={scope} setScope={setScope}><p className="text-sm text-[#6B7280]">Memuat data...</p></Layout>;
+  if (loading || error || !structure) {
+    return <DataStatus loading={loading} error={error} retry={retry} />;
   }
 
   const submit = async (cvId) => {

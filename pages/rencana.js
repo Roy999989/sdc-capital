@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Plus, X, TrendingUp, Wallet, TrendingDown, Trash2 } from "lucide-react";
 import RequireAuth from "../components/RequireAuth";
 import Layout from "../components/Layout";
+import DataStatus from "../components/DataStatus";
 import { SummaryCard, Field } from "../components/ui";
 import { useAppData } from "../lib/useAppData";
 import { useAuth } from "../lib/auth";
@@ -17,7 +18,7 @@ export default function RencanaPage() {
 }
 
 function RencanaInner() {
-  const { structure, transactions, rencana, loading } = useAppData();
+  const { structure, transactions, rencana, loading, error, retry } = useAppData();
   const { user, isOwner } = useAuth();
   const [scope, setScope] = useState({ type: "group" });
   const [showForm, setShowForm] = useState(false);
@@ -28,8 +29,8 @@ function RencanaInner() {
   const [label, setLabel] = useState("");
   const [targetAmount, setTargetAmount] = useState("");
 
-  if (loading || !structure) {
-    return <Layout structure={structure} scope={scope} setScope={setScope}><p className="text-sm text-[#6B7280]">Memuat data...</p></Layout>;
+  if (loading || error || !structure) {
+    return <DataStatus loading={loading} error={error} retry={retry} />;
   }
 
   const cvId0 = toCvId || structure.cvs[0]?.id;

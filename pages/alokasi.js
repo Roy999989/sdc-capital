@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Plus, X, Layers, Receipt, Building2, Store, ArrowRight } from "lucide-react";
 import RequireAuth from "../components/RequireAuth";
 import Layout from "../components/Layout";
+import DataStatus from "../components/DataStatus";
 import TransactionForm from "../components/TransactionForm";
 import { SummaryCard } from "../components/ui";
 import { useAppData } from "../lib/useAppData";
@@ -24,13 +25,13 @@ export default function AlokasiPage() {
 }
 
 function AlokasiInner() {
-  const { structure, transactions, loading } = useAppData();
+  const { structure, transactions, loading, error, retry } = useAppData();
   const { user } = useAuth();
   const [scope, setScope] = useState({ type: "group" });
   const [showForm, setShowForm] = useState(false);
 
-  if (loading || !structure) {
-    return <Layout structure={structure} scope={scope} setScope={setScope}><p className="text-sm text-[#6B7280]">Memuat data...</p></Layout>;
+  if (loading || error || !structure) {
+    return <DataStatus loading={loading} error={error} retry={retry} />;
   }
 
   const calc = computeCalc(transactions, structure);
